@@ -11,7 +11,7 @@ import { getFirestore } from "firebase/firestore";
 // Startup Movers Compliance Engine, so it can read the live master client
 // list. This app's own data lives in cs_* collections to avoid collisions.
 const firebaseConfig = {
-  apiKey: "AIzaSyCNz2ksVV0pTYsHJX1cTRmes-TVPSRnazk",
+  apiKey: "API KEY",
   authDomain: "gen-lang-client-0002888744.firebaseapp.com",
   projectId: "gen-lang-client-0002888744",
   storageBucket: "gen-lang-client-0002888744.firebasestorage.app",
