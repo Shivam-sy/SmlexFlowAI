@@ -1,0 +1,6 @@
+{
+  "name": "Startup Movers Compliance OS",
+  "description": "Enterprise compliance management system for tracking regulatory obligations, filings, corporate matters, billing, and task execution for startups, including maker-checker review workflows.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

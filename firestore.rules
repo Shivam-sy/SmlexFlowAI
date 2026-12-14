@@ -1,0 +1,102 @@
+// SM LexFlow — Firestore security rules
+// ============================================================================
+// IMPORTANT — READ BEFORE DEPLOYING
+//
+// 1. These rules do nothing until they are deployed to Firebase
+//    (Firebase Console > Firestore Database > Rules, or `firebase deploy
+//    --only firestore:rules`). Editing this file alone changes nothing live.
+//
+// 2. SHARED PROJECT WARNING: this app's Firebase project is shared with
+//    another app. The default-deny rule at the bottom will block every
+//    collection that is not listed below. Before deploying, check what
+//    collections the other app uses and MERGE rules for those collections
+//    into this file — otherwise deploying this file can break the other app.
+//
+// 3. What these rules do: only signed-in users whose email is on the company
+//    domain, plus the hard-coded administrator accounts already used by the
+//    app, can read/write the SM LexFlow collections listed below. Everyone
+//    else (including unauthenticated requests) is denied.
+//
+// 4. What these rules do NOT do: role-level enforcement (Head vs Manager vs
+//    Executive, approval state, etc.) is still UI-only. Any authorised
+//    domain user can technically read/write all collections below, matching
+//    how the app currently works (every client downloads all collections).
+//    A future hardening step is Firebase custom claims and/or rules that
+//    check the caller's cs_users profile (role + isConfirmed) per collection.
+// ============================================================================
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Signed in, with an email on the company domain or an allowlisted
+    // administrator account (same allowlist the app uses in Login/App).
+    function isAuthorisedUser() {
+      return request.auth != null
+        && 'email' in request.auth.token
+        && (
+          request.auth.token.email.lower().matches('.*@startup-movers[.]com')
+          || request.auth.token.email.lower() in [
+            'avinashcstool@gmail.com',
+            'avinashrao333@gmail.com',
+            'casambhavmehrotra@gmail.com'
+          ]
+        );
+    }
+
+    // --- SM LexFlow collections (cs_* plus the shared master repository) ---
+    // Authorised users get read/write, matching the app's current data flow.
+
+    match /cs_users/{docId} {
+      allow read, write: if isAuthorisedUser();
+    }
+
+    match /cs_clients/{docId} {
+      allow read, write: if isAuthorisedUser();
+    }
+
+    match /cs_directors/{docId} {
+      allow read, write: if isAuthorisedUser();
+    }
+
+    match /cs_shareholders/{docId} {
+      allow read, write: if isAuthorisedUser();
+    }
+
+    match /cs_matters/{docId} {
+      allow read, write: if isAuthorisedUser();
+    }
+
+    match /cs_tasks/{docId} {
+      allow read, write: if isAuthorisedUser();
+    }
+
+    match /cs_subtasks/{docId} {
+      allow read, write: if isAuthorisedUser();
+    }
+
+    match /cs_approvalLogs/{docId} {
+      allow read, write: if isAuthorisedUser();
+    }
+
+    match /cs_billings/{docId} {
+      allow read, write: if isAuthorisedUser();
+    }
+
+    match /cs_activity_log/{docId} {
+      allow read, write: if isAuthorisedUser();
+    }
+
+    match /masterRepository/{docId} {
+      allow read, write: if isAuthorisedUser();
+    }
+
+    // --- Default deny -------------------------------------------------------
+    // Everything not listed above is denied. See the shared-project warning
+    // at the top of this file before deploying.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
